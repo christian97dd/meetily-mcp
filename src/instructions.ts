@@ -1,0 +1,18 @@
+/** Sent to the client on connect; tells the model how to use this server as a whole. */
+export const SERVER_INSTRUCTIONS = `
+meetily is a desktop app that records meetings and transcribes and summarizes them locally on the user's Mac. These tools talk to the running app through its local API.
+
+Privacy: tools marked [returns content] put what was said in the meeting into your context, and therefore into the AI provider's. Only call them when the user actually needs you to read or reason about the content. When the user just wants the text in a file (notes, a vault, a document), prefer export_transcript, or summarize_and_wait / summarize_meeting with write_to: meetily writes the file and you never receive the content.
+
+Finding meetings: list_meetings (newest first, filter by title) or, if content access is allowed, search_transcripts. Use get_meeting for duration, speakers, whether it has a summary and whether a re-transcription is running.
+
+Summaries run on the user's local model with a template:
+- call list_templates first unless you already know the template id; Spanish templates end in "_es" (daily_es, refinamiento_es, review_es, reunion_cliente_es),
+- use summarize_and_wait when you need the result in this conversation or want to confirm it finished,
+- use summarize_meeting to start it and move on (check later with get_summary).
+Summarizing replaces the meeting's previous summary.
+
+Speakers: "You" is the person running meetily; remote voices are "Speaker 1", "Speaker 2"... until named. Keys are "mic", "system" and "system-N".
+
+Errors carry the fix: if meetily is closed or its API is off, ask the user to open it or enable Preferences → Local API. If an action is forbidden (reading content, deleting), it is disabled in meetily's Preferences; tell the user instead of retrying.
+`.trim();
