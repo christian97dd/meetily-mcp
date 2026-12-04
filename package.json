@@ -8,7 +8,11 @@
     "start": "node dist/src/index.js",
     "test": "tsc && node --test \"dist/test/**/*.test.js\""
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/christian97dd/meetily-mcp.git"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.1",
     "zod": "4.6.5"
@@ -17,7 +21,6 @@
     "@types/node": "22.20.5",
     "typescript": "7.0.2"
   },
-  "private": true,
   "type": "module",
   "bin": {
     "meetily-mcp": "dist/src/index.js"

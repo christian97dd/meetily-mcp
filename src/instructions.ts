@@ -7,7 +7,7 @@ Privacy: tools marked [returns content] put what was said in the meeting into yo
 Finding meetings: list_meetings (newest first, filter by title) or, if content access is allowed, search_transcripts. Use get_meeting for duration, speakers, whether it has a summary and whether a re-transcription is running.
 
 Summaries run on the user's local model with a template:
-- call list_templates first unless you already know the template id; Spanish templates end in "_es" (daily_es, refinamiento_es, review_es, reunion_cliente_es),
+- call list_templates first unless you already know the template id, and pick the one that fits the meeting and its language (translated templates usually end in a language code, e.g. "_es"),
 - use summarize_and_wait when you need the result in this conversation or want to confirm it finished,
 - use summarize_meeting to start it and move on (check later with get_summary).
 Summarizing replaces the meeting's previous summary.
