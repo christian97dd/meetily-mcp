@@ -18,6 +18,21 @@ export interface SummaryState {
   markdown: string | null;
 }
 
+export interface LiveLine {
+  /** "[mm:ss]" from the start of the recording */
+  time: string;
+  /** "You", "Others" or "Speaker N" */
+  speaker: string | null;
+  text: string;
+}
+
+export interface LiveBatch {
+  lines: LiveLine[];
+  /** Cursor for the next call */
+  next: number;
+  recording: boolean;
+}
+
 /** Thin typed wrapper over meetily's local HTTP API (see meetily's src-tauri/src/local_api.rs). */
 export class MeetilyClient {
   constructor(
@@ -118,6 +133,10 @@ export class MeetilyClient {
   }
   recordingStatus() {
     return this.request("GET", "/recording");
+  }
+  /** Long poll: answers once the conversation pauses after new lines, when the recording ends, or after `wait` s. */
+  async followLiveTranscript(after: number | undefined, waitSeconds: number): Promise<LiveBatch> {
+    return (await this.request("GET", "/recording/transcript/follow", { query: { after, wait: waitSeconds } })) as LiveBatch;
   }
   recordingAction(action: "start" | "stop" | "pause" | "resume") {
     return this.request("POST", `/recording/${action}`);

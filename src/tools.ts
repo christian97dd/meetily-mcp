@@ -4,7 +4,11 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { MeetilyClient, MeetilyError } from "./client.js";
+import { formatLiveBatch } from "./live.js";
 import { waitForSummary } from "./wait.js";
+
+/** Below the MCP clients' usual tool timeouts, long enough to catch a pause in the conversation. */
+const LIVE_WAIT_SECONDS = 25;
 
 const meetingId = z.string().min(1).describe('Meeting id, as returned by list_meetings (e.g. "meeting-3efa48a2-…")');
 const absolutePath = z
@@ -292,6 +296,20 @@ export function registerTools(server: McpServer, client: MeetilyClient): void {
       annotations: readOnly,
     },
     () => run(() => client.recordingStatus()),
+  );
+
+  server.registerTool(
+    "follow_live_transcript",
+    {
+      title: "Follow the live transcript [returns content]",
+      description:
+        '[returns content] Returns what is said next in the meeting being recorded right now, as lines like "[02:15] Others: …" (greetings and small talk left out). Waits up to ~25 s for a pause in the conversation, so it may return nothing new. Pass the returned `next` as `after` to continue where you left off; omit `after` to start from the beginning of the recording. To follow a meeting, call it in a loop and answer in between what is worth answering; stop when it says the recording ended. Needs content access enabled in meetily.',
+      inputSchema: {
+        after: z.number().int().min(0).optional().describe("`next` from the previous call"),
+      },
+      annotations: readOnly,
+    },
+    ({ after }) => run(async () => formatLiveBatch(await client.followLiveTranscript(after, LIVE_WAIT_SECONDS))),
   );
 
   for (const [action, title, description] of [
